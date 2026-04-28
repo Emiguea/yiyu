@@ -35,7 +35,8 @@ public class AssessmentController {
 
     @GetMapping("/result/{recordId}")
     public Result<AssessmentResultVO> getResult(@PathVariable Long recordId) {
-        AssessmentResultVO result = assessmentService.getAssessmentResult(recordId);
+        Long userId = userService.getCurrentUser().getId();
+        AssessmentResultVO result = assessmentService.getAssessmentResult(recordId, userId);
         return Result.success(result);
     }
 
@@ -73,13 +74,10 @@ public class AssessmentController {
 
     @GetMapping("/record/{id}")
     public Result<AssessmentRecord> getRecord(@PathVariable Long id) {
-        AssessmentRecord record = assessmentService.getById(id);
-        if (record == null) {
-            return Result.error("记录不存在");
-        }
         Long userId = userService.getCurrentUser().getId();
-        if (!record.getUserId().equals(userId)) {
-            return Result.error("无权访问该记录");
+        AssessmentRecord record = assessmentService.getRecordByIdAndUserId(id, userId);
+        if (record == null) {
+            return Result.error("记录不存在或无权访问");
         }
         return Result.success(record);
     }

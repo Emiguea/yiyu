@@ -13,7 +13,9 @@ public interface AssessmentService extends IService<AssessmentRecord> {
     
     AssessmentResultVO submitAssessment(AssessmentSubmitDTO submitDTO);
     
-    AssessmentResultVO getAssessmentResult(Long recordId);
+    AssessmentResultVO getAssessmentResult(Long recordId, Long userId);
+    
+    AssessmentRecord getRecordByIdAndUserId(Long recordId, Long userId);
     
     Page<AssessmentRecord> getUserAssessmentPage(Long userId, Integer pageNum, Integer pageSize);
     

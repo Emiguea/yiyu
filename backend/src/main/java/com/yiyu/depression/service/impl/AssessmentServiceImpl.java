@@ -152,10 +152,10 @@ public class AssessmentServiceImpl extends ServiceImpl<AssessmentRecordMapper, A
     }
 
     @Override
-    public AssessmentResultVO getAssessmentResult(Long recordId) {
-        AssessmentRecord record = getById(recordId);
+    public AssessmentResultVO getAssessmentResult(Long recordId, Long userId) {
+        AssessmentRecord record = getRecordByIdAndUserId(recordId, userId);
         if (record == null) {
-            throw new RuntimeException("测评记录不存在");
+            throw new RuntimeException("测评记录不存在或无权访问");
         }
         
         RiskLevel riskLevel = riskLevelMapper.selectById(record.getRiskLevelId());
@@ -186,6 +186,14 @@ public class AssessmentServiceImpl extends ServiceImpl<AssessmentRecordMapper, A
         resultVO.setDimensionScores(dimensionScores);
         
         return resultVO;
+    }
+    
+    @Override
+    public AssessmentRecord getRecordByIdAndUserId(Long recordId, Long userId) {
+        LambdaQueryWrapper<AssessmentRecord> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AssessmentRecord::getId, recordId)
+                .eq(AssessmentRecord::getUserId, userId);
+        return getOne(wrapper);
     }
 
     @Override
