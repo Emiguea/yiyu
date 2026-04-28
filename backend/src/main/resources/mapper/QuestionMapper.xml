@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yiyu.depression.mapper.QuestionMapper">
+    
+    <resultMap id="QuestionWithOptionsMap" type="com.yiyu.depression.entity.Question">
+        <id column="id" property="id"/>
+        <result column="scale_id" property="scaleId"/>
+        <result column="question_no" property="questionNo"/>
+        <result column="question_text" property="questionText"/>
+        <result column="question_type" property="questionType"/>
+        <result column="dimension" property="dimension"/>
+        <result column="sort_order" property="sortOrder"/>
+        <collection property="options" ofType="com.yiyu.depression.entity.Option">
+            <id column="opt_id" property="id"/>
+            <result column="opt_question_id" property="questionId"/>
+            <result column="opt_option_no" property="optionNo"/>
+            <result column="opt_option_text" property="optionText"/>
+            <result column="opt_score" property="score"/>
+            <result column="opt_sort_order" property="sortOrder"/>
+        </collection>
+    </resultMap>
+    
+    <select id="selectByScaleIdWithOptions" resultMap="QuestionWithOptionsMap">
+        SELECT 
+            q.id, q.scale_id, q.question_no, q.question_text, q.question_type, q.dimension, q.sort_order,
+            o.id AS opt_id, o.question_id AS opt_question_id, o.option_no AS opt_option_no, 
+            o.option_text AS opt_option_text, o.score AS opt_score, o.sort_order AS opt_sort_order
+        FROM questions q
+        LEFT JOIN options o ON q.id = o.question_id AND o.deleted = 0
+        WHERE q.scale_id = #{scaleId} AND q.deleted = 0
+        ORDER BY q.sort_order ASC, q.question_no ASC, o.sort_order ASC
+    </select>
+</mapper>
